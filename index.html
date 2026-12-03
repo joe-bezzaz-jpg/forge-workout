@@ -663,26 +663,26 @@ const TOP=(repLo,repHi,bLo,bHi,rest,rir)=>({sets:3,heavy:2,repLo,repHi,bLo,bHi,r
 const TWO=(repLo,repHi,rest,rir)=>({sets:2,repLo,repHi,rest,rir:rir||"Failure"});
 // three straight sets — for the muscles at the top of the list
 const THREE=(repLo,repHi,rest,rir)=>({sets:3,repLo,repHi,rest,rir:rir||"Failure"});
+const FOUR=(repLo,repHi,rest,rir)=>({sets:4,repLo,repHi,rest,rir:rir||"Failure"});
 const CLEAN="Last clean rep";      // barbell lifts: stop where form would break, never grind
 const KNEE="1 rep in reserve";     // knee still sore: loaded leg work stops one short
 const DEFAULT_WORKOUTS = {
-  A:{title:"Push",ex:["dips","machine-chest-press","pec-fly","db-shoulder-press","cable-lateral","oh-tricep"],
-     note:"Dips lead. Lean the torso forward and stop a touch above the deepest point your shoulders like — at your height the range is long enough already. Add weight once you clear 8 clean reps. Finish with 35 min on the incline.",
-     p:{"dips":TOP(5,8,8,12,150),"machine-chest-press":TWO(6,10,120),"pec-fly":TWO(10,15,75),
-        "db-shoulder-press":TWO(6,10,120),"cable-lateral":THREE(12,20,60),"oh-tricep":TWO(8,12,75)}},
-  B:{title:"Pull",ex:["pullup","cs-row","lat-pulldown","shrug","cable-row-high","hammer-curl"],
-     note:"Tuesday. Back and traps. Shrugs: a full second held at the top, heavy — this is the lift that builds the yoke.",
-     p:{"pullup":TOP(4,6,6,10,180),"cs-row":TWO(8,12,105),"lat-pulldown":TWO(8,12,105),
-        "shrug":THREE(8,12,90),"cable-row-high":TWO(12,20,60),"hammer-curl":TWO(10,15,75)}},
-  C:{title:"Legs + Core",ex:["leg-extension","leg-press","leg-curl-seated","hyperextension","hanging-knee-raise","farmer-carry"],
-     note:"Thursday. Machines only, in and out. Start the extensions light for a set to warm the knee, then work. Leg press: feet high and wide, only as deep as stays pain-free, one rep in reserve. Knee rule — no worse than 3/10 during a set, and no worse the next morning.",
-     p:{"leg-extension":TWO(12,20,60,KNEE),"leg-press":TOP(8,12,12,20,150,KNEE),"leg-curl-seated":TWO(8,12,90),
-        "hyperextension":TWO(12,20,75,"2 in reserve"),"hanging-knee-raise":TWO(10,15,60),
-        "farmer-carry":TWO(40,60,90,"Set it down when form goes")}},
-  D:{title:"Upper",ex:["incline-bench","db-row-1arm","seated-row","db-shrug","cable-lateral","cable-crunch"],
-     note:"Friday. The priorities again — chest, back, delts, traps. Heaviest barbell pressing of the week goes here, while you're fresh from Thursday's legs day being easy.",
-     p:{"incline-bench":TOP(5,8,8,12,150,CLEAN),"db-row-1arm":TWO(8,12,90),"seated-row":TWO(8,12,90),
-        "db-shrug":TWO(10,15,75),"cable-lateral":THREE(12,20,60),"cable-crunch":TWO(10,15,60)}},
+  A:{title:"Full Body A",ex:["incline-bench","cs-row","cable-lateral","leg-extension","hanging-knee-raise"],
+     note:"Every session trains everything, so a missed one costs little — the next covers the same ground. Leg extensions: slow on the way down, that eccentric is what builds knee resilience.",
+     p:{"incline-bench":TOP(5,8,8,12,150,CLEAN),"cs-row":THREE(8,12,105),"cable-lateral":THREE(12,20,60),
+        "leg-extension":FOUR(10,20,75,KNEE),"hanging-knee-raise":TWO(10,15,60)}},
+  B:{title:"Full Body B",ex:["machine-chest-press","pullup","shrug","hyperextension","cable-crunch"],
+     note:"Shrugs are the lift that builds the yoke — heavy, and a full second held at the top. Hyperextensions: squeeze at the top, never hinge past straight.",
+     p:{"machine-chest-press":TOP(6,10,10,15,150),"pullup":THREE(6,10,120),"shrug":FOUR(8,12,90),
+        "hyperextension":FOUR(10,15,75,"2 in reserve"),"cable-crunch":TWO(10,15,60)}},
+  C:{title:"Full Body C",ex:["pec-fly","seated-row","ohp","leg-extension","cable-lateral"],
+     note:"Swap the fly for weighted dips whenever you fancy it — same slot, same job.",
+     p:{"pec-fly":THREE(10,15,75),"seated-row":THREE(8,12,90),"ohp":TOP(5,8,8,12,150,CLEAN),
+        "leg-extension":FOUR(10,20,75,KNEE),"cable-lateral":TWO(12,20,60)}},
+  D:{title:"Full Body D",ex:["incline-db-press","lat-pulldown","db-shrug","cable-lateral","hyperextension"],
+     note:"Close grip on the pulldown. Finish with the hypers and walk straight to the treadmill.",
+     p:{"incline-db-press":THREE(6,10,120),"lat-pulldown":THREE(8,12,105),"db-shrug":FOUR(10,15,75),
+        "cable-lateral":THREE(12,20,60),"hyperextension":TWO(10,15,75,"2 in reserve")}},
 };
 // the first gym plan (upper/lower/push/pull), kept so its sessions read true
 const LEGACY_V5_WORKOUTS = {
@@ -805,12 +805,24 @@ const XP = {SET:10, EXERCISE:25, WORKOUT:100, PR:50, CYCLE:250, MASTER:40, RECOV
   WALK:15, STEPS_5K:20, STEPS_10K:40, STEPS_15K:40, KCAL_GOAL:30, MOVE_DAY:60};
 
 /* the week: 0 = Sunday. Lifts Mon/Wed/Fri, 90-min walks Tue/Sat/Sun, intervals Thu. */
-const DEFAULT_WEEK={lift:{1:"A",2:"B",4:"C",5:"D"},walk:[0,3],intervals:[6],postLift:35};
+const DEFAULT_WEEK={lift:{},rolling:true,walk:[3],intervals:[],postLift:30};
 /* the first session back is Push, whatever weekday that falls on */
 const FIRST_LIFT="A";
 function weekPlan(){ return (S&&S.settings&&S.settings.week)||DEFAULT_WEEK; }
 function dowOf(iso){ return new Date(iso+"T12:00").getDay(); }
-function liftFor(iso){ const w=weekPlan().lift[dowOf(iso||dayISO(Date.now()))]; return CYCLE.includes(w)?w:null; }
+/* rolling: any day is a lifting day until one is logged, and the cycle just advances */
+function isRolling(){ return !!weekPlan().rolling; }
+function liftFor(iso){
+  iso=iso||dayISO(Date.now());
+  if(isRolling()){
+    if(S.sessions.some(x=>x.dateISO===iso)) return null;        // done for today
+    const y=dayISO(noonOf(iso)-86400000);
+    if(S.sessions.some(x=>x.dateISO===y)) return null;          // trained yesterday — every other day
+    return CYCLE.includes(S.nextWorkout)?S.nextWorkout:"A";
+  }
+  const w=weekPlan().lift[dowOf(iso)];
+  return CYCLE.includes(w)?w:null;
+}
 function isIntervalDay(iso){ return weekPlan().intervals.includes(dowOf(iso||dayISO(Date.now()))); }
 function isWalkDay(iso){ return weekPlan().walk.includes(dowOf(iso||dayISO(Date.now()))); }
 const DAY_NAMES=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -819,13 +831,14 @@ function syncScheduledWorkout(){
   const today=dayISO(Date.now());
   if(S.schedSynced===today) return;
   S.schedSynced=today;
+  if(isRolling()) return;                 // the cycle advances on completion, nothing to pin
   const want=liftFor(today);
   if(want && !S.sessions.some(x=>x.dateISO===today) && !(S.activeSession&&S.activeSession.sets.length)) S.nextWorkout=want;
 }
 
 /* ---------------- state ---------------- */
 const DB_KEY = "forge.v1";
-const APP_VERSION = "v48";
+const APP_VERSION = "v49";
 let S = null;
 
 function freshState(){
@@ -833,7 +846,7 @@ function freshState(){
     profile:{name:"Joe",age:30,heightCm:193,startWeightKg:95,avatar:null},
     settings:{windowHours:48,restSec:0,sound:true,haptics:true,notify:false,goals:{steps:10000,kcal:600,water:3500},macros:{kcal:2650,p:200,c:270,f:80},walk:{every:2.5,from:8,to:20,on:true}},
     nextWorkout:"A",
-    programmeVersion:12,
+    programmeVersion:13,
     xp:0,
     exState:Object.fromEntries(Object.keys(EXERCISES).map(k=>[k,{weight:null,xp:0,mastered:[]}])),
     sessions:[],        // {id,workout,dateISO,start,end,dur,sets:[{ex,w,reps}],volume,xp,prs:[{ex,type,label}]}
@@ -994,6 +1007,13 @@ function load(){
   if(S.programmeVersion<9){ S.programmeVersion=9; S.programme=null; }   // machine leg day
   if(S.freshStart!==FRESH_START && dayISO(Date.now())>=FRESH_START){
     S.freshStart=FRESH_START; wipeHistory();
+  }
+  if(S.programmeVersion<13){                                            // four full-body days, rolling
+    S.programmeVersion=13; S.programme=null; S.blockStart=Date.now();
+    S.settings.week=JSON.parse(JSON.stringify(DEFAULT_WEEK));
+    S.settings.cardio={walkMins:50,intervalMins:30};
+    if(!CYCLE.includes(S.nextWorkout)) S.nextWorkout="A";
+    S.schedSynced=null;
   }
   if(S.programmeVersion<12){ S.programmeVersion=12; S.programme=null; }  // dips lead the push day
   if(S.programmeVersion<11){                                            // four days: push, pull, legs, upper
@@ -2874,27 +2894,49 @@ function todayPlanHTML(){
 function weekAheadHTML(){
   const t0=noonOf(weekKey(Date.now())), today=dayISO(Date.now());
   const sesByDay={}; for(const x of S.sessions) sesByDay[x.dateISO]=x;
+  const rolling=isRolling();
   const rows=Array.from({length:7},(_,i)=>{
     const iso=dayISO(t0+i*86400000), dow=dowOf(iso);
-    const lift=liftFor(iso), ses=sesByDay[iso], mins=cardioMins(iso), target=cardioTarget(iso);
-    const bits=[];
-    if(lift) bits.push(`Lift ${lift} · ${WORKOUTS[lift].title}`);
-    if(isIntervalDay(iso)) bits.push(`Intervals ${intervalMins()} min`);
-    else if(isWalkDay(iso)) bits.push(`${walkMins()} min walk`);
-    else if(lift && postLiftMins()) bits.push(`${postLiftMins()} min walk`);
-    if(!bits.length) bits.push("Rest");
-    const liftOK=!lift||!!ses, cardioOK=!target||mins>=target;
-    return {iso,dow,label:DAY_NAMES[dow].slice(0,3),what:bits.join(" · "),
-      done:liftOK&&cardioOK, past:iso<today, isToday:iso===today};
+    const ses=sesByDay[iso], mins=cardioMins(iso), target=cardioTarget(iso);
+    const isToday=iso===today, past=iso<today;
+    let what, state;
+    if(ses){
+      what=`${ses.workout} · ${sesDef(ses).title}${mins?` · ${mins} min walk`:""}`;
+      state="done";
+    }else if(rolling){
+      // nothing is owed on a given weekday — you train every other day, whenever that falls
+      const lift=isToday?liftFor(iso):null;
+      what=isToday?(lift?`${lift} · ${WORKOUTS[lift].title} · ${postLiftMins()} min walk`:`Rest · ${isWalkDay(iso)?walkMins()+" min walk":"walk if you fancy"}`)
+        :past?(mins?`${mins} min walk`:"—")
+        :(isWalkDay(iso)?`${walkMins()} min walk`:"Open");
+      state=isToday?"today":past?(mins?"done":"rest"):"open";
+    }else{
+      const lift=liftFor(iso);
+      const bits=[];
+      if(lift) bits.push(`Lift ${lift} · ${WORKOUTS[lift].title}`);
+      if(isIntervalDay(iso)) bits.push(`Intervals ${intervalMins()} min`);
+      else if(isWalkDay(iso)) bits.push(`${walkMins()} min walk`);
+      else if(lift&&postLiftMins()) bits.push(`${postLiftMins()} min walk`);
+      what=bits.length?bits.join(" · "):"Rest";
+      const ok=(!lift)&&(!target||mins>=target);
+      state=isToday?"today":past?(ok?"done":"missed"):"open";
+    }
+    return {label:DAY_NAMES[dow].slice(0,3),what,state,isToday};
   });
+  const done=S.sessions.filter(x=>weekKey(noonOf(x.dateISO))===weekKey(Date.now())).length;
+  const mark={done:["✓","var(--success)"],today:["today","var(--accent-o)"],
+    missed:["missed","var(--danger)"],rest:["rest","var(--dim)"],open:["","var(--dim)"]};
   return `<div class="card" style="padding:18px">
-    <div class="eyebrow" style="margin-bottom:10px">This week</div>
-    ${rows.map(r=>`<div class="spread" style="padding:8px 0;gap:12px;border-top:1px solid var(--line);${r.isToday?"":"opacity:"+(r.past&&!r.done?".75":"1")}">
+    <div class="spread" style="align-items:baseline;margin-bottom:10px">
+      <span class="eyebrow">This week</span>
+      <span style="font-size:13px;color:var(--muted)"><b class="mono" style="color:var(--text)">${done}</b>/4 sessions</span>
+    </div>
+    ${rows.map(r=>`<div class="spread" style="padding:8px 0;gap:12px;border-top:1px solid var(--line)">
       <span style="display:flex;gap:12px;min-width:0;align-items:baseline">
         <span class="mono" style="width:30px;flex-shrink:0;font-size:13px;color:${r.isToday?"var(--accent-o)":"var(--dim)"};font-weight:${r.isToday?"700":"500"}">${r.label}</span>
         <span style="min-width:0;font-size:14px;${r.isToday?"font-weight:600":""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.what)}</span>
       </span>
-      <span style="flex-shrink:0;font-size:13px;color:${r.done?"var(--success)":r.past?"var(--danger)":"var(--dim)"}">${r.done?"✓":r.past?"missed":r.isToday?"today":""}</span>
+      <span style="flex-shrink:0;font-size:13px;color:${mark[r.state][1]}">${mark[r.state][0]}</span>
     </div>`).join("")}
   </div>`;
 }
@@ -3372,12 +3414,11 @@ function statusBarInset(){
 }
 function fixNavGap(){
   const root=document.documentElement;
-  root.style.removeProperty("--sat");   // the status bar overlays the page: keep padding for it
-  root.style.removeProperty("--sab");   // and the home indicator overlays its bottom: clear it
-  // iOS already keeps the home-indicator strip outside the page: don't pad for it twice
-  if(short) root.style.setProperty("--sab","0px"); else root.style.removeProperty("--sab");
+  // the status bar overlays the page's top and the home indicator its bottom: clear both
+  root.style.removeProperty("--sat");
+  root.style.removeProperty("--sab");
   const nudge=Math.max(0,Math.min(60,(S&&S.settings&&S.settings.navNudge)||0));
-  root.style.setProperty("--navpad",(short?0:0)+nudge+"px");
+  root.style.setProperty("--navpad",nudge+"px");
   moveTabInd(false);
 }
 function moveTabInd(animate){
@@ -5362,9 +5403,7 @@ function seedDemo(){
 load();
 applyTheme();
 fixNavGap(); sizeShell();
-bottomMarker();
-addEventListener("resize",bottomMarker);
-if(window.visualViewport) visualViewport.addEventListener("resize",bottomMarker);
+
 if(S.settings.guides) setTimeout(()=>toggleGuides(true),300);
 addEventListener("resize",()=>{ fixNavGap(); sizeShell(); });
 addEventListener("orientationchange",()=>setTimeout(()=>{ fixNavGap(); sizeShell(); },300));
